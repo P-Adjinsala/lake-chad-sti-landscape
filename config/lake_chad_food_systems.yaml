@@ -1,0 +1,91 @@
+# ---------------------------------------------------------------------------
+# Lake Chad Basin - food systems STI landscape (2000-2026)
+# Every analytical choice lives here, so a run is fully reproducible from this
+# file plus the raw JSONL cache it produces.
+# ---------------------------------------------------------------------------
+
+project:
+  title: "Science, technology and innovation landscape of food-systems research in the Lake Chad Basin, 2000-2026"
+  short_name: lake_chad_food_sti
+  author: "Pantouin Adjinsala"
+  # Countries treated as "basin" countries for leadership / equity indicators
+  # (ISO 3166-1 alpha-2): Chad, Cameroon, Niger, Nigeria, Central African Republic.
+  focal_countries: [TD, CM, NE, NG, CF]
+  # Last complete publication year: the current year is partial and is
+  # excluded from growth rates and trend slopes.
+  last_complete_year: 2025
+
+openalex:
+  base_url: "https://api.openalex.org"
+  # The key is read from the OPENALEX_API_KEY environment variable (or .env).
+  # Never put it in this file.
+  per_page: 200
+  max_records_per_query: 25000
+  sleep_seconds: 0.15
+  max_retries: 6
+
+# Each query is fetched separately, cached as raw JSONL, then merged and
+# de-duplicated on the OpenAlex work ID. A work keeps the IDs of every query
+# that returned it (column `query_ids`).
+# Run `python -m stilandscape count` first: it prints the hit count of each
+# query for one cheap request, so you can tune the queries before fetching.
+queries:
+  - id: lake_chad_explicit
+    label: "Any research that names the Lake Chad Basin"
+    search: '"Lake Chad"'
+    filters:
+      publication_year: "2000-2026"
+      type: "article|review|book-chapter|preprint|report"
+
+  - id: basin_food_systems
+    label: "Food-systems research located in the basin and the Sahel"
+    search: >-
+      ("food security" OR "food insecurity" OR agriculture OR livestock OR
+      pastoralism OR fisheries OR nutrition OR malnutrition OR "crop yield" OR
+      irrigation OR sorghum OR millet OR "climate adaptation")
+      AND
+      ("Lake Chad" OR Chad OR Sahel OR Borno OR Maiduguri OR Diffa OR Kanem OR
+      "Far North Cameroon" OR "Extreme North" OR Maroua)
+    filters:
+      publication_year: "2000-2026"
+      type: "article|review|book-chapter|preprint|report"
+
+  # Optional, larger corpus: all agriculture & food research with an author
+  # affiliated in Chad, Niger or CAR. Uncomment after checking `count`.
+  # - id: low_output_states_agrifood
+  #   label: "Agri-food research by authors in Chad, Niger and CAR"
+  #   search: '(agriculture OR "food security" OR livestock OR nutrition OR fisheries)'
+  #   filters:
+  #     publication_year: "2000-2026"
+  #     authorships.countries: "td|ne|cf"
+
+analysis:
+  top_n: 20
+  min_year: 2000
+  topics:
+    # Candidate numbers of topics; the best k is chosen by UMass coherence.
+    k_range: [6, 8, 10, 12, 14]
+    max_features: 6000
+    min_df: 3
+    max_df: 0.6
+    n_top_terms: 10
+    random_state: 42
+    # Window (in complete years) used to call a topic "emerging" or "declining".
+    trend_window: 8
+    extra_stopwords: [study, studies, result, results, using, used, based, data,
+                      area, areas, also, however, among, within, region, regional,
+                      lake, chad, nigeria, cameroon, niger, africa, african,
+                      sahel, sahelian, basin, paper, analysis, research, et, al]
+  networks:
+    min_edge_weight: 2
+    top_institutions: 60
+    top_keywords: 80
+    coupling_min_shared_refs: 2
+    coupling_max_edges: 150000   # threshold rises automatically above this
+    louvain_resolution: 1.0
+    random_state: 42
+
+outputs:
+  dashboard_title: "Lake Chad Basin food-systems research: an STI landscape"
+  # "cdn" keeps the HTML small; "inline" embeds plotly.js for offline use.
+  plotlyjs: "cdn"

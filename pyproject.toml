@@ -1,0 +1,46 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "stilandscape"
+version = "1.0.0"
+description = "Large-scale STI landscape analysis: OpenAlex ingestion, bibliometrics, networks, topic trends, dashboard."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Pantouin Adjinsala" }]
+dependencies = [
+  "pandas>=2.0",
+  "numpy>=1.24",
+  "pyarrow>=14",
+  "scipy>=1.10",
+  "scikit-learn>=1.3",
+  "networkx>=3.2",
+  "plotly>=5.18",
+  "requests>=2.31",
+  "pyyaml>=6.0",
+  "python-dotenv>=1.0",
+  "pycountry>=23.12",
+]
+
+[project.optional-dependencies]
+nlp = ["spacy>=3.7"]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+stilandscape = "stilandscape.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
